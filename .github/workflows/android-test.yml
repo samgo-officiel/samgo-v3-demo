@@ -3,7 +3,7 @@ name: SAMGO - Construire Android TEST (APK de diagnostic)
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, develop/samgo-fiabilite-nov2026]
     paths:
       - 'mobile/**'
       - 'index.html'
@@ -12,6 +12,7 @@ on:
       - 'donnees-test.html'
       - 'hors-ligne.html'
       - '.github/workflows/android-test.yml'
+      - 'tests/native-navigation.test.cjs'
   pull_request:
     paths:
       - 'mobile/**'
