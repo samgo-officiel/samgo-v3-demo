@@ -53,6 +53,7 @@
     const email=$('sgResetEmail')?.value.trim();
     if(!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return;
     const submit=$('sgResetSubmit');
+    if(submit.disabled)return;
     submit.disabled=true;
     status('sgResetRequestInfo','Demande en cours…');
     try{
@@ -72,7 +73,7 @@
       if(!response.ok){
         if(response.status===429)throw new Error('rate-limit');
         // Do not expose account-specific rejection details to the requester.
-        if(response.status>=500)throw new Error('recovery-error');
+        if(response.status===401||response.status===403||response.status>=500)throw new Error('recovery-error');
       }
       // Réponse identique, que le compte existe ou non.
       status('sgResetRequestInfo',"Si cette adresse possède un compte SAMGO et que la demande est acceptée, vous recevrez un lien. Vérifiez aussi les spams.");
@@ -92,7 +93,7 @@
     if(password!==$('sgResetConfirm')?.value){
       status('sgResetCompleteStatus','Les mots de passe ne correspondent pas.');return;
     }
-    const submit=$('sgResetSave');submit.disabled=true;
+    const submit=$('sgResetSave');if(submit.disabled)return;submit.disabled=true;
     status('sgResetCompleteStatus','Enregistrement sécurisé…');
     try{
       const token=await client?.auth?.getAccessToken?.();
