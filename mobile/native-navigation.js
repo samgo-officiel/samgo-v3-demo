@@ -118,8 +118,13 @@
     const now=Date.now();
     if(now-lastRefresh<1200)return;
     lastRefresh=now;
-    window.sgStripeSandbox?.refresh?.();
-    window.sgDemand?.refreshClient?.();
+    // Independent refreshes: a failed payment-status request must not block ride status.
+    const refreshSafely=(owner,method)=>{
+     try{Promise.resolve(owner?.[method]?.()).catch(()=>{});}catch(_){}
+    };
+    refreshSafely(window.sgStripeSandbox,'refresh');
+    refreshSafely(window.sgDemand,'refreshClient');
+    refreshSafely(window.sgNetworkStatusTest,'update');
    };
    const resume=app.addListener('resume',refreshStatuses);
    Promise.resolve(resume).catch(()=>{});
