@@ -5,8 +5,8 @@ const vm=require('node:vm');
 const fs=require('node:fs');
 const path=require('node:path');
 const source=fs.readFileSync(path.join(__dirname,'../mobile/native-navigation.js'),'utf8');
-function boot(native,menuOpen=false,inHome=false,browserFails=false,chatOpen=false,qrOpen=false,browserAvailable=true,appAvailable=true){
- const calls={listeners:0,home:0,minimize:0,opened:[],stripeRefresh:0,clientRefresh:0,chatBack:0,qrClose:0};
+function boot(native,menuOpen=false,inHome=false,browserFails=false,chatOpen=false,qrOpen=false,browserAvailable=true,appAvailable=true,refreshFailure=false){
+ const calls={listeners:0,home:0,minimize:0,opened:[],stripeRefresh:0,clientRefresh:0,networkRefresh:0,chatBack:0,qrClose:0};
  let chatVisible=chatOpen,qrVisible=qrOpen;
  let back=null,resume=null,browserFinished=null;
  const linkStatus={textContent:''};
@@ -45,7 +45,8 @@ function boot(native,menuOpen=false,inHome=false,browserFails=false,chatOpen=fal
    isOpen:()=>qrVisible,
    close:()=>{calls.qrClose++;qrVisible=false;}
   },
-  sgStripeSandbox:{refresh:()=>{calls.stripeRefresh++;}},
+  sgStripeSandbox:{refresh:()=>{calls.stripeRefresh++;if(refreshFailure)throw new Error('offline');}},
+  sgNetworkStatusTest:{update:()=>{calls.networkRefresh++;}},
   sgDemand:{refreshClient:()=>{calls.clientRefresh++;}}};
  const doc={
   readyState:'complete',addEventListener:(name,callback)=>{if(name==='click')calls.onClick=callback;},
@@ -367,4 +368,12 @@ test('refuse les antislashs dans les URL natives avant normalisation',()=>{
  }
  assert.equal(x.calls.opened.length,0);
  assert.match(x.linkStatus.textContent,/Lien invalide bloqué/);
+});
+
+test('native resume refreshes network and client even if Stripe refresh throws',()=>{
+ const x=boot(true,false,false,false,false,false,true,true,true);
+ x.resume();
+ assert.equal(x.calls.stripeRefresh,1);
+ assert.equal(x.calls.clientRefresh,1);
+ assert.equal(x.calls.networkRefresh,1);
 });
