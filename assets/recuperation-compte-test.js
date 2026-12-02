@@ -29,7 +29,7 @@
       const logged=$('loggedIn');
       if(logged)logged.classList.add('hidden');
       status('sgResetCompleteInfo',activeUser?
-        'Lien reconnu. Choisissez votre nouveau mot de passe (8 caractères minimum).':
+        'Lien reconnu. Choisissez votre nouveau mot de passe (12 caractères minimum).':
         'Validation du lien en cours… Si le compte ne se connecte pas, redemandez un lien.');
     }
     if(requestButton)requestButton.hidden=pending||activeUser;
@@ -87,7 +87,7 @@
     event.preventDefault();
     if(!isPending())return;
     const password=$('sgResetNew')?.value||'';
-    if(password.length<8){status('sgResetCompleteStatus','Utilisez au moins 8 caractères.');return;}
+    if(password.length<12){status('sgResetCompleteStatus','Utilisez au moins 12 caractères.');return;}
     if(password!==$('sgResetConfirm')?.value){
       status('sgResetCompleteStatus','Les mots de passe ne correspondent pas.');return;
     }
@@ -156,9 +156,9 @@
     const description=make('p',{id:'sgResetCompleteInfo'},'Lien de récupération en cours de validation.');
     const passForm=make('form');
     const newLabel=make('label',{for:'sgResetNew'},'Nouveau mot de passe');
-    const newPassword=make('input',{id:'sgResetNew',type:'password',autocomplete:'new-password',minlength:'8',required:''});
+    const newPassword=make('input',{id:'sgResetNew',type:'password',autocomplete:'new-password',minlength:'12',required:''});
     const confirmLabel=make('label',{for:'sgResetConfirm'},'Confirmer le mot de passe');
-    const confirm=make('input',{id:'sgResetConfirm',type:'password',autocomplete:'new-password',minlength:'8',required:''});
+    const confirm=make('input',{id:'sgResetConfirm',type:'password',autocomplete:'new-password',minlength:'12',required:''});
     const save=make('button',{type:'submit',id:'sgResetSave'},'Enregistrer mon mot de passe');
     passForm.append(newLabel,newPassword,confirmLabel,confirm,save);
     passForm.addEventListener('submit',changePassword);
