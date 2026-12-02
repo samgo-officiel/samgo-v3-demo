@@ -71,10 +71,11 @@
       }finally{clearTimeout(timeout);}
       if(!response.ok){
         if(response.status===429)throw new Error('rate-limit');
-        throw new Error('recovery-error');
+        // Do not expose account-specific rejection details to the requester.
+        if(response.status>=500)throw new Error('recovery-error');
       }
       // Réponse identique, que le compte existe ou non.
-      status('sgResetRequestInfo',"Si cette adresse possède un compte SAMGO, un e-mail de réinitialisation a été demandé. Vérifiez aussi les spams.");
+      status('sgResetRequestInfo',"Si cette adresse possède un compte SAMGO et que la demande est acceptée, vous recevrez un lien. Vérifiez aussi les spams.");
     }catch(error){
       status('sgResetRequestInfo',error?.name==='AbortError'?
         'Le serveur ne répond pas. Un e-mail a peut-être été envoyé : vérifiez votre boîte et les spams avant de redemander un lien.':
